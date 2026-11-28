@@ -21,7 +21,8 @@ describe('shell', () => {
     expect(container.firstElementChild).toBe(container.querySelector('a.skip'));
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
     // The Real-or-mock modal replaced the always-on simulation banner: it says MOCK, keeps the "nothing leaves this machine" sentence, and the banner is gone.
-    expect(screen.getByTestId('mode-modal')).toHaveAttribute('data-mode', 'mock');
+    expect(screen.queryByTestId('mode-modal')).toBeNull(); // nothing until /api/health says whether this is the hosted build (its line differs)
+    expect(await screen.findByTestId('mode-modal')).toHaveAttribute('data-mode', 'mock');
     expect(screen.getByTestId('mode-modal')).toHaveTextContent(/MOCK/); expect(screen.getByTestId('mode-modal')).toHaveTextContent(/mocks/i); expect(screen.getByTestId('mode-modal')).toHaveTextContent(/nothing leaves this machine/i);
     expect(screen.queryByTestId('banner')).toBeNull(); expect(screen.queryByTestId('mock-only-banner')).toBeNull();
     // Page order (STANDALONE-UI-PATTERNS sections 1-2): skip link, the shell bar, then main.
@@ -35,7 +36,7 @@ describe('shell', () => {
   });
   it('Got it closes the modal, a reload in the same session does not bring it back, and the page is still there', async () => {
     const first = render(<App />);
-    fireEvent.click(screen.getByTestId('mode-modal-ok'));
+    fireEvent.click(await screen.findByTestId('mode-modal-ok'));
     expect(screen.queryByTestId('mode-modal')).toBeNull();
     expect(await screen.findByRole('heading', { name: 'Attack gallery' })).toBeInTheDocument();
     first.unmount(); render(<App />);
@@ -65,8 +66,18 @@ describe('shell', () => {
       render(<App />);
       expect(await screen.findByRole('heading', { name: 'Attack gallery' })).toBeInTheDocument();
       await healthSettled; // the line is chosen only after /api/health resolves
-      expect(screen.getByTestId('mode-modal')).toHaveTextContent(/nothing leaves this machine/i);
+      expect(await screen.findByTestId('mode-modal')).toHaveTextContent(/nothing leaves this machine/i);
       expect(screen.getByTestId('mode-modal')).not.toHaveTextContent('Hosted and simulated');
+    } finally { globalThis.fetch = real; }
+  });
+  it('shows no modal at all when /api/health fails (the line cannot be chosen, so no wrong claim is made)', async () => {
+    const real = globalThis.fetch;
+    globalThis.fetch = (url, init) => (url === '/api/health' ? Promise.reject(new Error('down')) : real(url, init));
+    try {
+      render(<App />);
+      expect(await screen.findByRole('heading', { name: 'Attack gallery' })).toBeInTheDocument();
+      await new Promise((r) => setTimeout(r, 200));
+      expect(screen.queryByTestId('mode-modal')).toBeNull();
     } finally { globalThis.fetch = real; }
   });
   it('the skip link moves focus to the main region', async () => {
@@ -80,6 +91,7 @@ describe('shell', () => {
   });
   it('presenter mode toggles, enlarges type and hides admin-only blocks', async () => {
     go('#/attack/audience-confusion'); await screen.findByTestId('story-panel');
+    fireEvent.click(await screen.findByTestId('mode-modal-ok')); // the open modal owns the keyboard: close it before pressing Escape
     fireEvent.click(screen.getByRole('button', { name: 'Present' }));
     expect(document.documentElement.dataset.present).toBe('1'); expect(await screen.findByRole('toolbar', { name: 'Presenter controls' })).toBeInTheDocument();
     expect(await screen.findByTestId('present-count')).toHaveTextContent(/Step 1 of 5/);

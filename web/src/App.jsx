@@ -21,7 +21,7 @@ import ShelfLink from "./components/ShelfLink.jsx";
 import VerifyMark from "./components/VerifyMark.jsx";
 
 const NAV = [['gallery', 'Gallery'], ['controls', 'Controls'], ['compare', 'Compare'], ['asi', 'OWASP ASI'], ['stories', 'Stories'], ['diagram', 'Diagram'], ['limits', 'Honest limits']];
-// The Real-or-mock modal's lines (it replaced the always-on simulation banner). This gallery has no live version, so the mode is always mock; the hosted build has its own line.
+// The Real-or-mock modal's lines (it replaced the always-on simulation banner). This gallery has no live version, so the mode is always mock; the hosted build has its own line, so nothing shows until /api/health says which (and when it fails).
 const MODE_LINES = {
   local: 'All parties here are mocks running inside this app. Nothing leaves this machine: no real server, token, tenant or network address is contacted.',
   hosted: 'Hosted and simulated: all parties are mocks and the data is sample data. Nothing leaves this server: no real server, token, tenant or network address is contacted.',
@@ -70,7 +70,7 @@ export default function App() {
   const [theme, setThemePersist] = useTheme();
   const [fontStep, setFontStep] = useState(readFont);
   const ctl = useLoad(getControls);
-  const [mockOnly, setMockOnly] = useState(false);
+  const [mockOnly, setMockOnly] = useState(null); // null until /api/health has answered: the modal's line (hosted or local) depends on it, so it shows nothing before
   const [modeInfo, setModeInfo] = useState(null);
   useEffect(() => { getHealth().then((h) => setMockOnly(h.mode === 'mock-only')).catch(() => {}); }, []);
   useEffect(() => { getInfo().then(setModeInfo).catch(() => {}); }, []);
@@ -117,7 +117,7 @@ export default function App() {
         <PresentBar claim={hasClaim(name) ? CLAIM_LABEL : null} />
         <PageGuard resetKey={`${name}/${arg}`}><Loading state={ctl}>{() => page()}</Loading></PageGuard>
       </main>
-      <ModeModal mode="mock" lines={{ mock: mockOnly ? MODE_LINES.hosted : MODE_LINES.local }} storageKey="attack-gallery-mode" />
+      <ModeModal mode={mockOnly === null ? null : "mock"} lines={{ mock: mockOnly ? MODE_LINES.hosted : MODE_LINES.local }} storageKey="attack-gallery-mode" />
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={pageTalkSteps()} />
       <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} docsUrl="https://github.com/curtismu7/attack-gallery-LAB#readme" />
     </PresentProvider>
