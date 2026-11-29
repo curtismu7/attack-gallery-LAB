@@ -60,7 +60,10 @@ export async function createApp({ mockOnly = isMockOnly(), allowedHosts = [], la
 
 
   // One real gateway check: tools/list through the door, then the gateway's refusal for a tool nothing grants.
+  // Gated by the run mode: only Real may call out. The served app is always Mock (Real is refused above), so this
+  // answers 409 before any door is built or any network access.
   app.post('/api/gateway-check', async (req, res) => {
+    if (modeInfo().source !== 'real') return res.status(409).json({ error: 'mock_mode', message: 'The gateway check calls a real gateway, so it only runs in Real. This lab is Mock only: nothing was called.' });
     const door = realDoorFrom();
     if (!door) return res.status(409).json({ error: 'conflict', message: NO_REAL });
     if (req.body && Object.keys(req.body).some((k) => !['app', 'caller'].includes(k))) return res.status(400).json({ error: 'bad_request', message: 'the only accepted body fields are { "app", "caller" }' });

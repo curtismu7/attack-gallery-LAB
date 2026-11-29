@@ -157,22 +157,6 @@ See [docs/controls.md](docs/controls.md) (what each control does not stop) and t
 
 ---
 
-## Real mode: through the PingOne Privilege gateway
+## Real mode
 
-Real mode here is one live call through the SE PingOne Privilege gateway
-(the gateway host is in the shared settings file) with an agent access key from the shared
-settings file (`~/Development/.env`, or the file `STANDALONE_ENV` names).
-
-**Privilege objects this lab uses:**
-
-| Object | Value |
-|---|---|
-| Gateway | the SE Privilege gateway (host in the shared settings file) |
-| Agentic App | `aggregate-limited` — client path `/aggregate-limited/mcp` |
-| Caller | agent access key `AGA_GW_KEY_LAB_AGENT` (write-only, never shown) |
-| Backend | `aggregate` = the gateway's MCP aggregate over `opensearch` (9 tools) + `banking-mcp` (33 tools); `aggregate-limited` = the same members with a tool filter |
-
-**What the gateway route does:** the **Privilege gateway check** (`POST /api/gateway-check`; the page has no card for it and the Real toggle is refused, so only a direct POST reaches it, and only when the settings below are present) — one live `tools/list` through the door with the key, then one `tools/call` probe of a
-tool no policy grants, so you see the gateway's own refusal shape. The gateway's words come
-back unaltered (keys scrubbed). Settings keys: `AGA_GW_URL`, `AGA_GW_APPS`,
-`AGA_GW_KEY_<NAME>` (optional `AGA_GW_VERSION`).
+There is no Real mode here: the Mock/Real toggle refuses Real (409) and every party is a mock inside this app. The server keeps an unused route, `POST /api/gateway-check`, that can make one live `tools/list` and one probe call through a Privilege gateway when `AGA_GW_*` settings are present. The page has no card for it, and it is gated by the run mode: because the app is always Mock, it answers `409 {error: "mock_mode"}` before any network access, so nothing can reach a gateway.

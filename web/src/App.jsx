@@ -23,8 +23,8 @@ import VerifyMark from "./components/VerifyMark.jsx";
 const NAV = [['gallery', 'Gallery'], ['controls', 'Controls'], ['compare', 'Compare'], ['asi', 'OWASP ASI'], ['stories', 'Stories'], ['diagram', 'Diagram'], ['limits', 'Honest limits']];
 // The Real-or-mock modal's lines (it replaced the always-on simulation banner). This gallery has no live version, so the mode is always mock; the hosted build has its own line, so nothing shows until /api/health says which (and when it fails).
 const MODE_LINES = {
-  local: 'All parties here are mocks running inside this app. Nothing leaves this machine from the page (no real server, token, tenant or network address), except that a direct POST to the unused /api/gateway-check route reaches a gateway if one is configured.',
-  hosted: 'Hosted and simulated: all parties are mocks and the data is sample data. Nothing leaves this server from the page (no real server, token, tenant or network address), except that a direct POST to the unused /api/gateway-check route reaches a gateway if one is configured.',
+  local: 'All parties here are mocks running inside this app. Nothing leaves this machine from the page (no real server, token, tenant or network address).',
+  hosted: 'Hosted and simulated: all parties are mocks and the data is sample data. Nothing leaves this server from the page (no real server, token, tenant or network address).',
 };
 const THEME_KEY = 'gallery.theme';
 const route = () => { const [name = 'gallery', arg] = (window.location.hash.replace(/^#\/?/, '') || 'gallery').split('/'); return { name, arg }; };
