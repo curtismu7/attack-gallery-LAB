@@ -172,8 +172,7 @@ settings file (`~/Development/.env`, or the file `STANDALONE_ENV` names).
 | Caller | agent access key `AGA_GW_KEY_LAB_AGENT` (write-only, never shown) |
 | Backend | `aggregate` = the gateway's MCP aggregate over `opensearch` (9 tools) + `banking-mcp` (33 tools); `aggregate-limited` = the same members with a tool filter |
 
-**What runs in Real:** the **Privilege gateway check** (`POST /api/gateway-check`, card on the
-page) — one live `tools/list` through the door with the key, then one `tools/call` probe of a
+**What the gateway route does:** the **Privilege gateway check** (`POST /api/gateway-check`; the page has no card for it and the Real toggle is refused, so only a direct POST reaches it, and only when the settings below are present) — one live `tools/list` through the door with the key, then one `tools/call` probe of a
 tool no policy grants, so you see the gateway's own refusal shape. The gateway's words come
 back unaltered (keys scrubbed). Settings keys: `AGA_GW_URL`, `AGA_GW_APPS`,
 `AGA_GW_KEY_<NAME>` (optional `AGA_GW_VERSION`).
