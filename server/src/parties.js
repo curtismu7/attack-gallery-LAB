@@ -1,5 +1,6 @@
 // The mock parties. All in-process; none opens a socket. Tokens are fake JWTs signed with keys generated at startup.
 import { createHash, randomUUID } from 'node:crypto';
+import { AIRLINE } from './brand/airlineBrand.js';
 import { createIssuer, verifyAccessToken, tokenId, generateEcKeyPair } from './keys.js';
 import { FakeNet } from './net.js';
 import { guardedFetch, rawFetch } from './ssrf.js';
@@ -67,7 +68,7 @@ export function createEvilAs(keys, good) {
   };
 }
 
-// Third-party SkyMiles billing backend behind the gateway. It logs what it receives, the way any upstream's access log would.
+// Third-party loyalty billing backend behind the gateway. It logs what it receives, the way any upstream's access log would.
 export function createUpstream(keys) {
   const seen = [];
   return { seen, async handle(token) { await verifyAccessToken(token, keys.good); seen.push(token); return { statement: 'Statement ready' }; } };

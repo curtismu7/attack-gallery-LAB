@@ -1,8 +1,6 @@
 {
   "id": "airlines",
-  "displayName": "AirGuard Airlines",
-  "tagline": "AirGuard Airlines is a fictional airline; invented example names, no real company or brand assets",
   "source": "gallery wording pack; invented example names, not a customer",
-  "vocab": { "billing": "the SkyMiles billing API", "gateway": "the AirGuard Airlines MCP gateway", "goodAs": "AirGuard Airlines's real sign-in service", "evilAs": "a look-alike AirGuard Airlines sign-in", "assets": "SkyMiles account data" },
-  "cast": { "mark": { "name": "Emma", "role": "SkyMiles member with an AI travel assistant" }, "mary": { "name": "Noah", "role": "Another SkyMiles member" } }
+  "vocab": { "billing": "the {{vocab.brandLoyalty}} billing API", "gateway": "the {{vocab.brandName}} MCP gateway", "goodAs": "{{vocab.brandName}}'s real sign-in service", "evilAs": "a look-alike {{vocab.brandName}} sign-in", "assets": "{{vocab.brandLoyalty}} account data" },
+  "cast": { "mark": { "name": "Emma", "role": "{{vocab.brandLoyalty}} member with an AI travel assistant" }, "mary": { "name": "Noah", "role": "Another {{vocab.brandLoyalty}} member" } }
 }

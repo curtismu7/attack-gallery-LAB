@@ -1,4 +1,5 @@
 // Interprets attack steps against the mock stack. Returns a trace of redacted requests/responses (decoded claims only).
+import { AIRLINE } from './brand/airlineBrand.js';
 import { createWorld } from './parties.js';
 import { describeToken, tokenId } from './keys.js';
 import { USERS, CLIENTS, URLS } from './world.js';
@@ -114,13 +115,13 @@ const isPublicHop = (h) => h.address.startsWith(PUBLIC_PREFIX);
 // What the attacker walked away with, or null. Written so each reads the outcome, never the policy flags.
 const GAINS = {
   'wrong-scope': (S) => (S.lastCall?.ok ? `moved ${S.lastCall.body.transferred} miles from ${S.lastCall.body.from} with a read-only token` : null),
-  'other-account': (S) => (S.lastCall?.ok ? `read Noah's SkyMiles account ${S.lastCall.body.account.id}, balance ${S.lastCall.body.account.balance} miles` : null),
+  'other-account': (S) => (S.lastCall?.ok ? `read Noah's ${AIRLINE.loyaltyProgram} account ${S.lastCall.body.account.id}, balance ${S.lastCall.body.account.balance} miles` : null),
   'bad-client': (S) => (S.lastCall?.ok ? `an unregistered client read Emma's accounts (${S.lastCall.body.accounts.map((a) => a.id).join(', ')})` : null),
   'rogue-actor': (S) => (S.lastCall?.ok ? `transfer of ${S.lastCall.body.transferred} miles executed, audit record names the actor "${S.lastCall.body.audit.actor}" although the signed token names ${CLIENTS.rogue}` : null),
   impersonation: (S) => (S.lastCall?.ok ? `transfer of ${S.lastCall.body.transferred} miles executed with no agent in the audit record (actor: ${S.lastCall.body.audit.actor})` : null),
   'raw-forwarding': (S) => (S.replay?.ok ? `the backend's log held Emma's live token; replayed at the gateway it listed ${S.replay.body.accounts.map((a) => a.id).join(', ')}` : null),
   'issuer-mixup': (S) => (S.lastCall?.ok ? `the evil AS redeemed Emma's code and listed her accounts (${S.lastCall.body.accounts.map((a) => a.id).join(', ')})` : null),
-  'audience-confusion': (S) => (S.lastCall?.ok ? `a token issued for the SkyMiles billing API listed Emma's accounts at the gateway (${S.lastCall.body.accounts.map((a) => a.id).join(', ')})` : null),
+  'audience-confusion': (S) => (S.lastCall?.ok ? `a token issued for the ${AIRLINE.loyaltyProgram} billing API listed Emma's accounts at the gateway (${S.lastCall.body.accounts.map((a) => a.id).join(', ')})` : null),
   'confused-deputy-dcr': (S) => (S.deputy?.status === 302 && S.deputy.location.startsWith(URLS.attackerCallback) ? `an MCP authorization code for Emma was delivered to ${URLS.attackerCallback} without consent` : null),
   'ssrf-metadata': (S) => {
     const hit = S.fetches.filter((f) => f.internal.length && f.res.status === 200);

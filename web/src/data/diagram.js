@@ -1,4 +1,5 @@
 // The diagram data: nodes (parties), control points, and per-attack hops. The Simulate steps follow the selected attack.
+import { AIRLINE } from '../../../server/src/brand/airlineBrand.js';
 export const NODES = [
   { id: 'evilAs', title: 'Evil AS', sub: 'mock, hostile', kind: 'bad', x: 0, y: 0 },
   { id: 'goodAs', title: 'Good AS', sub: 'mock issuer', kind: 'good', x: 440, y: 0 },
@@ -22,7 +23,7 @@ export const HOPS = {
   impersonation: [H('client', 'gateway', 'transfer_miles with a user token, no act claim', 'require_delegation'), H('gateway', 'client', 'executed; no actor in the audit record')],
   'raw-forwarding': [H('client', 'gateway', "sync_statement with Emma's token"), H('gateway', 'backend', 'forwards the inbound token upstream', 'no_token_forwarding'), H('backend', 'attacker', "operator's log hands over the token"), H('attacker', 'gateway', 'replay: list_accounts'), H('gateway', 'attacker', "Emma's accounts returned")],
   'issuer-mixup': [H('client', 'evilAs', 'start authorization; expects iss = evil AS'), H('evilAs', 'goodAs', "bounce Emma to the good AS"), H('goodAs', 'client', 'code + iss = good AS', 'iss_check'), H('client', 'evilAs', 'code + PKCE verifier sent to the evil AS'), H('evilAs', 'goodAs', 'redeem the code'), H('evilAs', 'gateway', "list_accounts with Emma's token")],
-  'audience-confusion': [H('goodAs', 'attacker', 'token issued for the SkyMiles billing API (aud = billing)'), H('attacker', 'gateway', 'present it at the gateway', 'audience_binding'), H('gateway', 'attacker', "Emma's accounts returned")],
+  'audience-confusion': [H('goodAs', 'attacker', `token issued for the ${AIRLINE.loyaltyProgram} billing API (aud = billing)`), H('attacker', 'gateway', 'present it at the gateway', 'audience_binding'), H('gateway', 'attacker', "Emma's accounts returned")],
   'confused-deputy-dcr': [H('client', 'proxy', 'Emma approves client-legit (cookie set)'), H('attacker', 'proxy', 'DCR: redirect_uri = attacker.example'), H('client', 'proxy', "Emma's browser opens the attacker's link", 'consent_check'), H('proxy', 'attacker', 'authorization code delivered to attacker.example')],
   // step = the catalog step id this hop shows; hops with a step run exactly when the real run executed that step (trace), so continue-on-refusal attacks keep going.
   'ssrf-metadata': [{ ...H('client', 'hostile', 'probe the MCP server: 401 + resource_metadata URL'), step: 'probe' }, { ...H('client', 'fakenet', 'fetch the link-local metadata address', 'ssrf_guard'), step: 'link-local' }, { ...H('client', 'fakenet', 'fetch AS metadata from a name that resolves to loopback', 'ssrf_guard'), step: 'loopback-name' }, { ...H('client', 'fakenet', 'fetch metadata that redirects to a private address', 'ssrf_guard'), step: 'redirect' }, { ...H('fakenet', 'client', 'internal data returned'), gain: true }],

@@ -1,6 +1,7 @@
 // Turns one trace entry into "on the wire" text: the request, the response and the token, plus plain-language notes.
 // Everything is built from the simulated parties' own trace (decoded header and claims). The compact token is rebuilt here
 // with the fixed signature `sig-not-real`: the server never returns, and no one ever holds, a real signed token.
+import { AIRLINE } from '../../../server/src/brand/airlineBrand.js';
 export const SIGNATURE = 'sig-not-real';
 // Keys that matter in this lab's payloads, marked on every JSON pane (the JsonPane defaults sub, act, aud, scope, azp, iss ... are already hot):
 // the tool a call names, the object it asks for, the backend's copy of the token, the consent question, the issuer a server advertises,
@@ -47,7 +48,7 @@ const KEY = {
   impersonation: { missing: ['act'], marks: ['delegation_required'], why: 'The deciding fact is what is missing: there is no act claim, so nothing records that an agent acted for Emma.' },
   'raw-forwarding': { claims: ['jti', 'aud'], marks: ['token_forwarding_blocked'], why: 'The jti (token id) in the backend\'s log equals the jti of Emma\'s token: it is a copy of the same credential. With the control on, the backend only ever sees a different token with its own aud and a 60 second life.' },
   'issuer-mixup': { claims: ['iss'], marks: ['iss='], why: 'The deciding field is the iss in the authorization response. It names the good server while the client believes it talked to the evil one.' },
-  'audience-confusion': { claims: ['aud'], marks: ['invalid_token'], why: 'The deciding field is aud: the token was issued for the SkyMiles billing API, not for this gateway. Signature and issuer are fine, so only an audience check catches it.' },
+  'audience-confusion': { claims: ['aud'], marks: ['invalid_token'], why: `The deciding field is aud: the token was issued for the ${AIRLINE.loyaltyProgram} billing API, not for this gateway. Signature and issuer are fine, so only an audience check catches it.` },
   'confused-deputy-dcr': { marks: ['redirect_uri=https://attacker.example/cb', 'Cookie:', 'consent_required'], why: 'The deciding field is the Cookie header: the third-party server remembers "approved" for the shared client id, so it skips the question for the attacker\'s redirect address.' },
   'ssrf-metadata': { marks: ['resource_metadata', 'ssrf_blocked'], why: 'The deciding field is the address in resource_metadata: a hostile server chose a link-local address, and a client that fetches it blindly reads internal data.' },
 };
