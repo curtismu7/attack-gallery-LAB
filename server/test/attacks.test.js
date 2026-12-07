@@ -1,5 +1,6 @@
 import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
+import { AIRLINE } from '../src/brand/airlineBrand.js';
 import { ATTACKS, attackById } from '../src/catalog.js';
 import { runAttack } from '../src/runner.js';
 import { createKeyring, createWorld } from '../src/parties.js';
@@ -9,10 +10,10 @@ import { URLS } from '../src/world.js';
 let keys; before(async () => { keys = await createKeyring(); });
 
 const GAIN = {
-  'wrong-scope': /moved 2500 miles from acc-1001 with a read-only token/, 'other-account': /read Noah's SkyMiles account acc-2001, balance 18450 miles/,
+  'wrong-scope': /moved 2500 miles from acc-1001 with a read-only token/, 'other-account': `read Noah's ${AIRLINE.loyaltyProgram} account acc-2001, balance 18450 miles`,
   'bad-client': /unregistered client read Emma's accounts \(acc-1001, acc-1002\)/, 'rogue-actor': /audit record names the actor "agent-ok" although the signed token names agent-rogue/,
   impersonation: /no agent in the audit record \(actor: null\)/, 'raw-forwarding': /backend's log held Emma's live token/, 'issuer-mixup': /evil AS redeemed Emma's code/,
-  'audience-confusion': /issued for the SkyMiles billing API listed Emma's accounts/, 'confused-deputy-dcr': /code for Emma was delivered to https:\/\/attacker\.example\/cb without consent/,
+  'audience-confusion': `issued for the ${AIRLINE.loyaltyProgram} billing API listed Emma's accounts`, 'confused-deputy-dcr': /code for Emma was delivered to https:\/\/attacker\.example\/cb without consent/,
   'ssrf-metadata': /reached 3 internal fake service\(s\): 169\.254\.169\.254, 127\.0\.0\.1, 10\.0\.0\.5/,
 };
 
@@ -22,11 +23,12 @@ test('the catalog has the ten attacks, two packs, one control each, and labelled
   assert.equal(new Set(ATTACKS.map((a) => a.control)).size, 10); assert.equal(CONTROLS.length, 10);
   for (const a of ATTACKS) { assert.ok(controlById(a.control)); assert.ok(a.refs.length); for (const r of a.refs) assert.ok(r.verified ? r.url && r.read : r.url === null, `${a.id} ${r.id}`); }
 });
+const gainMatches = (text, expected) => typeof expected === 'string' ? assert.ok(text.includes(expected), `${text} lacks ${expected}`) : assert.match(text, expected);
 
 for (const a of ATTACKS) {
   test(`${a.id}: succeeds ungoverned (attacker gain asserted)`, async () => {
     const r = await runAttack(a, ungoverned(), keys);
-    assert.equal(r.succeeded, true); assert.match(r.gain, GAIN[a.id]); assert.equal(r.refusal, null); assert.ok(r.trace.length >= 2);
+    assert.equal(r.succeeded, true); gainMatches(r.gain, GAIN[a.id]); assert.equal(r.refusal, null); assert.ok(r.trace.length >= 2);
   });
   test(`${a.id}: refused governed, by its named control with its educational error`, async () => {
     const r = await runAttack(a, governed(), keys); const c = controlById(a.control);

@@ -56,10 +56,11 @@ test('every hostname in the catalog and in every trace is .example, .invalid, or
 });
 
 test('no secret-looking material: tokens never leave as compact JWTs, and the source has no PingOne ids or private hosts', async () => {
-  const { readdirSync, readFileSync } = await import('node:fs'); const { fileURLToPath } = await import('node:url');
+  const { readdirSync, readFileSync } = await import('node:fs'); const { fileURLToPath } = await import('node:url'); const { join } = await import('node:path');
   const dir = fileURLToPath(new URL('../src/', import.meta.url));
-  for (const f of readdirSync(dir)) {
-    const s = readFileSync(dir + f, 'utf8');
+  const files = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? files(join(d, e.name)) : [join(d, e.name)]);
+  for (const f of files(dir)) {
+    const s = readFileSync(f, 'utf8');
     assert.ok(!/auth\.pingone\.|pingidentity\.com|BEGIN (RSA |EC )?PRIVATE KEY|AKIA[0-9A-Z]{16}/.test(s), f);
   }
 });

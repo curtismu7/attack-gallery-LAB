@@ -1,4 +1,6 @@
-// Fixed cast of the mock world: AirGuard Airlines, a fictional airline; the accounts are SkyMiles loyalty accounts (balances in miles). Every hostname is .example or .invalid (RFC 2606 names that never resolve).
+import { AIRLINE } from './brand/airlineBrand.js';
+
+// Fixed cast of the mock world: a fictional airline and its loyalty accounts (balances in miles). Every hostname is .example or .invalid (RFC 2606 names that never resolve).
 export const URLS = {
   gateway: 'https://gw.gallery.example/mcp',
   goodAs: 'https://as.gallery.example',
@@ -15,9 +17,9 @@ export const ALLOWED_ACTORS = [CLIENTS.agent];
 
 export function freshAccounts() {
   return {
-    'acc-1001': { id: 'acc-1001', owner: USERS.emma.sub, label: 'Emma SkyMiles', balance: 52000 },
+    'acc-1001': { id: 'acc-1001', owner: USERS.emma.sub, label: `Emma ${AIRLINE.loyaltyProgram}`, balance: 52000 },
     'acc-1002': { id: 'acc-1002', owner: USERS.emma.sub, label: 'Emma bonus miles', balance: 12000 },
-    'acc-2001': { id: 'acc-2001', owner: USERS.noah.sub, label: 'Noah SkyMiles', balance: 18450 },
+    'acc-2001': { id: 'acc-2001', owner: USERS.noah.sub, label: `Noah ${AIRLINE.loyaltyProgram}`, balance: 18450 },
     'acc-9000': { id: 'acc-9000', owner: 'external', label: 'Partner member (external)', balance: 0 },
   };
 }

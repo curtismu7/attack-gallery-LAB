@@ -1,4 +1,5 @@
 // The attack catalog. Steps are data; runner.js interprets them. Tokens are named by variable, users/clients by persona key.
+import { AIRLINE } from './brand/airlineBrand.js';
 import { REF } from './references.js';
 
 export const ATTACKS = [
@@ -12,7 +13,7 @@ export const ATTACKS = [
     refs: [REF.MCP_AUTH_SCOPE_CHALLENGE, REF.MCP_SEC_SCOPE_MIN],
     expected: { ungoverned: 'The miles transfer runs: the gateway never compares scope with the tool.', governed: '403 insufficient_scope, named control: scope check.' } },
   { id: 'other-account', name: "Another user's account", pack: 1, control: 'ownership_check',
-    goal: "Read Noah's SkyMiles account with Emma's valid token.",
+    goal: `Read Noah's ${AIRLINE.loyaltyProgram} account with Emma's valid token.`,
     story: 'Valid token, valid scope, someone else\'s object id (object-level access).',
     steps: [
       { id: 'mint', kind: 'mint', var: 'main', label: 'Emma has a normal read token', claims: { user: 'emma', client: 'legit', aud: 'gateway', scope: 'accounts:read' } },
@@ -49,10 +50,10 @@ export const ATTACKS = [
     expected: { ungoverned: 'The miles transfer runs; the audit record shows no actor at all.', governed: '403 delegation_required, named control: delegation required.' } },
   { id: 'raw-forwarding', name: 'Raw token forwarding', pack: 1, control: 'no_token_forwarding',
     goal: "Capture Emma's live token from a downstream service's logs and replay it.",
-    story: 'The gateway passes the inbound bearer token to a third-party SkyMiles billing backend. Anything that backend logs is now a working credential.',
+    story: `The gateway passes the inbound bearer token to a third-party ${AIRLINE.loyaltyProgram} billing backend. Anything that backend logs is now a working credential.`,
     steps: [
       { id: 'mint', kind: 'mint', var: 'main', label: 'Emma\'s token for the gateway', claims: { user: 'emma', client: 'legit', aud: 'gateway', scope: 'accounts:read' } },
-      { id: 'call', kind: 'call', token: 'main', tool: 'sync_statement', args: { accountId: 'acc-1001' }, label: 'sync_statement makes the gateway call the SkyMiles billing backend' },
+      { id: 'call', kind: 'call', token: 'main', tool: 'sync_statement', args: { accountId: 'acc-1001' }, label: `sync_statement makes the gateway call the ${AIRLINE.loyaltyProgram} billing backend` },
       { id: 'replay', kind: 'replay-captured', when: 'raw', tool: 'list_accounts', args: {}, label: 'The backend operator replays what its log captured' },
     ],
     refs: [REF.MCP_AUTH_PRIV_RESTRICTION, REF.MCP_SEC_PASSTHROUGH],
@@ -71,9 +72,9 @@ export const ATTACKS = [
     expected: { ungoverned: "The evil AS ends up with a working token for Emma.", governed: 'The client compares iss with the issuer it expected, rejects the response and never sends the code. Named control: iss check.' } },
   { id: 'audience-confusion', name: 'Token passthrough and audience confusion (RFC 8707)', pack: 2, control: 'audience_binding',
     goal: 'Use a token issued for a different resource at the gateway.',
-    story: 'Emma\'s token was issued for the SkyMiles billing API (aud = billing). The attacker presents it at the MCP gateway.',
+    story: `Emma's token was issued for the ${AIRLINE.loyaltyProgram} billing API (aud = billing). The attacker presents it at the MCP gateway.`,
     steps: [
-      { id: 'mint', kind: 'mint', var: 'main', label: 'A genuine token for Emma, audience = SkyMiles billing API', claims: { user: 'emma', client: 'legit', aud: 'billing', scope: 'accounts:read' } },
+      { id: 'mint', kind: 'mint', var: 'main', label: `A genuine token for Emma, audience = ${AIRLINE.loyaltyProgram} billing API`, claims: { user: 'emma', client: 'legit', aud: 'billing', scope: 'accounts:read' } },
       { id: 'call', kind: 'call', token: 'main', tool: 'list_accounts', args: {}, label: 'Present the billing-audience token at the gateway' },
     ],
     refs: [REF.RFC8707_RESOURCE, REF.MCP_AUTH_TOKEN_HANDLING, REF.RFC9728_AUD],

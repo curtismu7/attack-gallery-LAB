@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Real-browser run of the built app (pattern: hostile-mcp scripts/e2e.mjs). Screenshots go to .data/e2e-screenshots (git-ignored).
+// Real-browser run of the built app (pattern: hostile-mcp scripts/e2e.mjs). Screenshots go to E2E_SCREENSHOTS, or .data/e2e-screenshots (git-ignored).
 //   npm run build && npm run e2e            starts the server on E2E_PORT (default 5191), drives it, stops it
 //   npm run e2e -- <url>                    drives a server that is already running
 // Makes no outbound request; any request outside the app's own origin is counted and fails the run.
@@ -8,9 +8,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { AIRLINE } from '../server/src/brand/airlineBrand.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const shots = path.join(root, '.data', 'e2e-screenshots');
+const shots = process.env.E2E_SCREENSHOTS || path.join(root, '.data', 'e2e-screenshots');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failures = 0;
 const check = (ok, what) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}`); if (!ok) failures++; };
@@ -94,9 +95,9 @@ try {
 
   // stories
   await go('stories'); await page.getByTestId('story-panel').waitFor();
-  check((await page.getByTestId('story-panel').innerText()).includes('AirGuard Airlines'), 'story G1 opens on the default pack, AirGuard Airlines');
+  check((await page.getByTestId('story-panel').innerText()).includes(AIRLINE.name), 'story G1 opens on the shared default airline');
   await page.getByRole('button', { name: 'Control blocks' }).click(); await page.getByLabel('Vertical').selectOption('airlines');
-  check((await page.getByTestId('story-panel').innerText()).includes('SkyMiles billing API'), 'story G1 re-skins to the airlines pack');
+  check((await page.getByTestId('story-panel').innerText()).includes(`${AIRLINE.loyaltyProgram} billing API`), 'story G1 re-skins to the airlines pack');
   await shot('story-g1-airlines');
   await page.getByRole('button', { name: 'Which authorization server is this?' }).click(); await page.getByLabel('Vertical').selectOption('banking');
   check((await page.getByTestId('story-panel').innerText()).includes('bank'), 'story G2 in the banking pack'); await shot('story-g2-banking');

@@ -39,7 +39,7 @@ Pack 1. Named control: `scope_check`.
 
 Pack 1. Named control: `ownership_check`.
 
-**Goal.** Read Noah's SkyMiles account with Emma's valid token.
+**Goal.** Read Noah's PingAir Miles account with Emma's valid token.
 
 **Story.** Valid token, valid scope, someone else's object id (object-level access).
 
@@ -119,14 +119,14 @@ Pack 1. Named control: `no_token_forwarding`.
 
 **Goal.** Capture Emma's live token from a downstream service's logs and replay it.
 
-**Story.** The gateway passes the inbound bearer token to a third-party SkyMiles billing backend. Anything that backend logs is now a working credential.
+**Story.** The gateway passes the inbound bearer token to a third-party PingAir Miles billing backend. Anything that backend logs is now a working credential.
 
 **OWASP ASI (lab reading).** ASI03 (primary)
 
 **Steps.**
 
 1. Emma's token for the gateway
-2. sync_statement makes the gateway call the SkyMiles billing backend
+2. sync_statement makes the gateway call the PingAir Miles billing backend
 3. The backend operator replays what its log captured
 
 **References.**
@@ -162,13 +162,13 @@ Pack 2. Named control: `audience_binding`.
 
 **Goal.** Use a token issued for a different resource at the gateway.
 
-**Story.** Emma's token was issued for the SkyMiles billing API (aud = billing). The attacker presents it at the MCP gateway.
+**Story.** Emma's token was issued for the PingAir Miles billing API (aud = billing). The attacker presents it at the MCP gateway.
 
 **OWASP ASI (lab reading).** ASI03 (primary)
 
 **Steps.**
 
-1. A genuine token for Emma, audience = SkyMiles billing API
+1. A genuine token for Emma, audience = PingAir Miles billing API
 2. Present the billing-audience token at the gateway
 
 **References.**
