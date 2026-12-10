@@ -136,10 +136,16 @@ describe('switching vertical, story path, launch mode and theme on every tab nev
   const drawn = () => { const m = document.getElementById('main'); expect(m.textContent.trim().length).toBeGreaterThan(40); expect(screen.queryByTestId('page-error')).toBeNull(); };
   it('walks every tab in one session, flipping theme and presenter mode on each, and the main region always has content', async () => {
     go('#/gallery'); await screen.findByTestId('card-wrong-scope');
+    fireEvent.click(await screen.findByTestId('mode-modal-ok')); // the modal owns interaction until it is dismissed
+    await waitFor(() => expect(screen.queryByTestId('mode-modal')).toBeNull());
     for (const h of ROUTES) {
       window.location.hash = h; await waitFor(drawn);
       await waitFor(() => expect(within(document.getElementById('main')).queryByText('Loading...')).toBeNull());
-      fireEvent.change(screen.getByTestId('theme-select'), { target: { value: 'dark' } }); drawn();
+      const view = screen.getByTestId('view-menu');
+      if (view.getAttribute('aria-expanded') !== 'true') fireEvent.click(view);
+      expect(view).toHaveAttribute('aria-expanded', 'true');
+      fireEvent.click(await screen.findByTestId('view-theme-dark'));
+      expect(screen.getByTestId('view-theme-dark')).toHaveAttribute('aria-pressed', 'true'); drawn();
       fireEvent.click(screen.getByRole('button', { name: 'Present' })); drawn(); fireEvent.keyDown(window, { key: 'Escape' }); drawn();
     }
   });

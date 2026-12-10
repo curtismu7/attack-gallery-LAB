@@ -87,8 +87,9 @@ describe('shell', () => {
   });
   it('the theme button flips light and dark', async () => {
     render(<App />); await screen.findByRole('heading', { name: 'Attack gallery' });
-    const sel = screen.getByTestId('theme-select');
-    fireEvent.change(sel, { target: { value: 'dark' } }); expect(document.documentElement.dataset.theme).toBe('dark');
+    fireEvent.click(screen.getByTestId('view-menu'));
+    fireEvent.click(screen.getByTestId('view-theme-dark'));
+    expect(document.documentElement.dataset.theme).toBe('dark');
   });
   it('presenter mode toggles, enlarges type and hides admin-only blocks', async () => {
     go('#/attack/audience-confusion'); await screen.findByTestId('story-panel');
